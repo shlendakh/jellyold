@@ -35,6 +35,14 @@ Both experimental IPAs were packaged manually using the reference post-processin
 
 ## Device testing plan
 
+During subtitle-settings development, the first iOS 8 dev build crashed on an iPad 3 running iOS 8.4.1 when opening Settings. The crash report shows `UITableViewController.initWithStyle:` calling the Swift `SettingsVC` nib initializer, which trapped. The settings screens were changed to `UIViewController` with an embedded table; the user subsequently reported that the corrected settings worked without problems on the device. Later changes still require their own device test.
+
 Ask maintainers or testers with jailbroken devices to test the **exact IPA produced by this workflow**, identify the device and OS version, and report installation, first launch, server login, library browsing, video playback, audio, subtitles and seeking. Collect crash logs for a failure. The `dev` bundle identifier avoids a direct collision with the normal package, but uses separate app data; confirm how the tester installs the package and whether AppSync is present.
 
 Useful coverage would include an iOS 6 ARMv7 device, an iOS 7 device, and iOS 9 devices on 32-bit and 64-bit hardware where available. Prioritize combinations maintainers actually support. Hardware tests establish behavior only for the tested device, OS, IPA and scenario; compile and static checks complement them rather than replacing them.
+
+## Subtitle checks
+
+Run `./scripts/test-subtitles.sh` on macOS with Xcode to test SRT parsing, cue timing, subtitle selection and saved appearance settings. This host-side Swift package compiles the same Foundation source files as the app, but it does not exercise UIKit, the patched runtime or the media player. The existing iOS test target cannot currently link in the simulator because bundled curl is built for iOS devices.
+
+On a physical device, check a text subtitle in an online movie and a downloaded movie: seek forward and backward, resume playback, change the font, size and effects, and rotate the device in Settings and during playback. Confirm the preview remains centered, settings persist after relaunch, and subtitles stay synchronized and clear of playback controls. Also check that an image subtitle is burned in by the server. Record the device, OS and exact IPA; these manual checks are separate from host tests and build checks.
