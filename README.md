@@ -54,6 +54,7 @@
 **Video playback**
 - Streams from your server, fullscreen, with rotation support
 - Audio track and subtitle selection
+- Subtitle appearance settings with a live preview, including size, font, background, shadow and outline
 - Resume where you left off
 - `MPMoviePlayerController` on iOS 6/7, `AVPlayer` on iOS 8/9
 
@@ -208,3 +209,4 @@ Bundled third-party components:
 | libcurl 8.20.0 | curl (MIT-like) | Yes |
 | OpenSSL 3.4.6 | Apache-2.0 | Yes |
 | [Phosphor Icons](https://phosphoricons.com) | MIT | Yes |
+| [Noto fonts](https://github.com/notofonts/noto-fonts) | SIL Open Font License 1.1 | Yes |

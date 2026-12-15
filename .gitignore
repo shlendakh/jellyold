@@ -10,4 +10,5 @@
 .env
 
 # Local build artifacts
+.build/
 .build-local/

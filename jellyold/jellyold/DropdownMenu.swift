@@ -3,7 +3,7 @@ import UIKit
 // MARK: - DropdownMenu
 //
 // A short menu that drops down from the nav bar button at the top left, over the page
-// (Home's Downloads and Log Out). Drawn by hand: a UIActionSheet rises from the bottom of
+// (Home's Downloads, Settings and Log Out). Drawn by hand: a UIActionSheet rises from the bottom of
 // an iPhone, far from the button that opened it, and is a popover on an iPad.
 //
 // A dimmed layer over the whole screen, nav bar included, closes the menu on any touch
@@ -17,21 +17,25 @@ final class DropdownMenu: UIView {
     struct Item {
         let title: String
         let image: UIImage?
+        let startsGroup: Bool
         let action: () -> Void
 
-        init(title: String, image: UIImage?, action: @escaping () -> Void) {
+        init(title: String, image: UIImage?, startsGroup: Bool = false, action: @escaping () -> Void) {
             self.title = title
             self.image = image
+            self.startsGroup = startsGroup
             self.action = action
         }
     }
 
     private static let rowHeight: CGFloat = 44
+    private static let groupGap: CGFloat = 10
     private static let width: CGFloat = 200
     private static let corner: CGFloat = 8
 
     private let items: [Item]
     private let panel = UIView()
+    private var panelHeight: CGFloat = 0
     private var closing = false
 
     init(items: [Item]) {
@@ -54,18 +58,23 @@ final class DropdownMenu: UIView {
 
         let w = DropdownMenu.width
         let h = DropdownMenu.rowHeight
+        var y: CGFloat = 0
         for (i, item) in items.enumerated() {
+            let gap = i > 0 && item.startsGroup ? DropdownMenu.groupGap : 0
             if i > 0 {
-                let line = UIView(frame: CGRect(x: 12, y: CGFloat(i) * h, width: w - 24, height: 1 / UIScreen.main.scale))
+                let line = UIView(frame: CGRect(x: 12, y: y + gap / 2, width: w - 24, height: 1 / UIScreen.main.scale))
                 line.backgroundColor = UIColor(white: 1, alpha: 0.08)
                 panel.addSubview(line)
             }
+            y += gap
             let row = DropdownMenuRow(item: item)
             row.tag = i
-            row.frame = CGRect(x: 0, y: CGFloat(i) * h, width: w, height: h)
+            row.frame = CGRect(x: 0, y: y, width: w, height: h)
             row.addTarget(self, action: #selector(rowTapped(_:)), for: .touchUpInside)
             panel.addSubview(row)
+            y += h
         }
+        panelHeight = y
 
         NotificationCenter.default.addObserver(self, selector: #selector(orientationChanged),
                                                name: UIApplication.didChangeStatusBarOrientationNotification,
@@ -88,7 +97,7 @@ final class DropdownMenu: UIView {
         let bar = nav.navigationBar
         let barBottom = bar.convert(bar.bounds, to: host).maxY
         panel.frame = CGRect(x: 6, y: barBottom + 6, width: DropdownMenu.width,
-                             height: CGFloat(items.count) * DropdownMenu.rowHeight)
+                             height: panelHeight)
         panel.layer.shadowPath = UIBezierPath(roundedRect: panel.bounds,
                                               cornerRadius: DropdownMenu.corner).cgPath
         alpha = 0
