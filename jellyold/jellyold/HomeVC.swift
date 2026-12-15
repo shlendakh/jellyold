@@ -389,7 +389,10 @@ final class HomeVC: UITableViewController {
             DropdownMenu.Item(title: "Downloads", image: UIImage(named: "downloads")) { [weak self] in
                 self?.showDownloads()
             },
-            DropdownMenu.Item(title: "Log Out", image: UIImage(named: "logout")) { [weak self] in
+            DropdownMenu.Item(title: "Settings", image: UIImage(named: "settings")) { [weak self] in
+                self?.navigationController?.pushViewController(SettingsVC(), animated: true)
+            },
+            DropdownMenu.Item(title: "Log Out", image: UIImage(named: "logout"), startsGroup: true) { [weak self] in
                 self?.confirmLogout()
             }
         ])

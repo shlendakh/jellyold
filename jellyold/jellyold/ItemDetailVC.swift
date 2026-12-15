@@ -105,11 +105,7 @@ class ItemDetailVC: UIViewController {
     // Without the track list (offline) the pick can only be the subtitle saved with the
     // download, which is always text.
     private var subtitleChoice: SubtitleChoice? {
-        guard let index = selectedSubtitleIndex else { return nil }
-        if let stream = mediaStreams.first(where: { $0.index == index }), !stream.isTextSubtitle {
-            return .burnedIn(index)
-        }
-        return .drawn(index)
+        return SubtitleChoice.select(index: selectedSubtitleIndex, streams: mediaStreams)
     }
 
     private var burnedInSubtitleIndex: Int? {
